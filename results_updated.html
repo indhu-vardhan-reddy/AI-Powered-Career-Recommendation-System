@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Recommendations - AI Career Advisor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .mi-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .mi-score {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .mi-score h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .score-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .score-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+
+        .recommendations-title {
+            text-align: center;
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+        }
+
+        .career-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .career-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .career-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .career-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .career-title {
+            color: #333;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .match-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .career-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .skill-tag {
+            background: #f8f9fa;
+            color: #333;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            border: 1px solid #e9ecef;
+        }
+
+        .view-path-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .view-path-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .career-path {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 40px;
+        }
+
+        .career-path.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .path-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .path-title {
+            color: #333;
+            font-size: 1.6em;
+            margin-bottom: 10px;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 80px;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 20px;
+            top: 15px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 4px solid #667eea;
+            border-radius: 50%;
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .timeline-level {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .timeline-title {
+            color: #333;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-duration {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .timeline-description {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .career-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline-item {
+                padding-left: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎯</div>
+            <h1>Your Career Recommendations</h1>
+            <p class="subtitle">Based on your Multiple Intelligence Assessment and preferences</p>
+        </div>
+
+        <div class="user-info" id="userInfo">
+            <!-- User information will be displayed here -->
+        </div>
+
+        <div class="mi-scores" id="miScores">
+            <!-- MI scores will be displayed here -->
+        </div>
+
+        <h2 class="recommendations-title">🚀 Top 3 Career Recommendations for You</h2>
+
+        <div class="career-cards" id="careerCards">
+            <!-- Career recommendations will be displayed here -->
+        </div>
+
+        <div class="career-path" id="careerPath">
+            <!-- Career path will be displayed here -->
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="retakeAssessment()">Retake Assessment</button>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Check if user is logged in and has assessment data
+        if (!sessionStorage.getItem('isLoggedIn')) {
+            alert('Please login first');
+            window.location.href = 'login_updated.html';
+        }
+
+        const miScores = JSON.parse(sessionStorage.getItem('miScores'));
+        const academicData = JSON.parse(sessionStorage.getItem('academicData'));
+        const userName = sessionStorage.getItem('userName');
+        const assessmentId = sessionStorage.getItem('assessmentId');
+
+        if (!miScores || !academicData) {
+            alert('Please complete the assessment first');
+            window.location.href = 'assessment_updated.html';
+        }
+
+        // Career database with enhanced information
+        const careerDatabase = {
+            "Software Engineer": {
+                description: "Design, develop, and maintain software applications and systems using various programming languages and frameworks.",
+                skills: ["Programming", "Problem Solving", "Algorithms", "Teamwork", "System Design"],
+                match_factors: ["Logical_Mathematical", "Intrapersonal", "Linguistic"],
+                path: [
+                    { level: "Entry-Level", title: "Junior Software Developer", duration: "0-2 years", description: "Learn coding basics, work on small features, debug code, collaborate with senior developers" },
+                    { level: "Mid-Level", title: "Software Engineer", duration: "2-5 years", description: "Develop full features, participate in design decisions, mentor juniors, work on complex problems" },
+                    { level: "Senior-Level", title: "Senior Software Engineer", duration: "5-8 years", description: "Lead projects, make architectural decisions, mentor team members, optimize system performance" },
+                    { level: "Lead/Principal", title: "Lead/Principal Engineer", duration: "8-12 years", description: "Define technical strategy, guide multiple teams, establish best practices, drive innovation" },
+                    { level: "Executive", title: "Engineering Manager/CTO", duration: "12+ years", description: "Manage engineering organization, set technical vision, align technology with business goals" }
+                ]
+            },
+            "Data Scientist": {
+                description: "Analyze complex data to derive insights and build predictive models that drive business decisions.",
+                skills: ["Statistics", "Machine Learning", "Python/R", "Data Analysis", "Communication"],
+                match_factors: ["Logical_Mathematical", "Intrapersonal", "Naturalistic"],
+                path: [
+                    { level: "Entry-Level", title: "Junior Data Scientist", duration: "0-2 years", description: "Clean and analyze data, create visualizations, assist in model building, learn ML algorithms" },
+                    { level: "Mid-Level", title: "Data Scientist", duration: "2-5 years", description: "Build predictive models, conduct statistical analysis, present insights to stakeholders" },
+                    { level: "Senior-Level", title: "Senior Data Scientist", duration: "5-8 years", description: "Lead data science projects, design experiments, mentor junior scientists" },
+                    { level: "Lead/Principal", title: "Lead Data Scientist", duration: "8-12 years", description: "Define data science strategy, oversee multiple projects, establish best practices" },
+                    { level: "Executive", title: "Director of Data Science", duration: "12+ years", description: "Lead data science organization, set data strategy, align analytics with business" }
+                ]
+            },
+            "Graphic Designer": {
+                description: "Create visual content for digital and print media to communicate messages effectively.",
+                skills: ["Creativity", "Design Software", "Visual Communication", "Typography", "Brand Identity"],
+                match_factors: ["Spatial", "Intrapersonal", "Linguistic"],
+                path: [
+                    { level: "Entry-Level", title: "Junior Graphic Designer", duration: "0-2 years", description: "Create basic designs, learn design software, follow brand guidelines" },
+                    { level: "Mid-Level", title: "Graphic Designer", duration: "2-5 years", description: "Lead design projects, develop brand identity, work with clients" },
+                    { level: "Senior-Level", title: "Senior Graphic Designer", duration: "5-8 years", description: "Manage design projects, mentor team, establish design standards" },
+                    { level: "Lead/Principal", title: "Art Director", duration: "8-12 years", description: "Direct creative vision, manage design team, oversee projects" },
+                    { level: "Executive", title: "Creative Director", duration: "12+ years", description: "Set creative strategy, lead creative department, drive innovation" }
+                ]
+            },
+            "Teacher": {
+                description: "Educate and inspire students across various subjects while fostering learning and growth.",
+                skills: ["Communication", "Patience", "Subject Knowledge", "Classroom Management", "Empathy"],
+                match_factors: ["Interpersonal", "Linguistic", "Intrapersonal"],
+                path: [
+                    { level: "Entry-Level", title: "Student Teacher", duration: "0-2 years", description: "Assist lead teachers, prepare materials, observe classroom management" },
+                    { level: "Mid-Level", title: "Teacher", duration: "2-6 years", description: "Teach curriculum, manage classroom, assess student progress" },
+                    { level: "Senior-Level", title: "Senior Teacher", duration: "6-10 years", description: "Lead department, mentor new teachers, develop curriculum" },
+                    { level: "Lead/Principal", title: "Assistant Principal", duration: "10-15 years", description: "Oversee faculty, manage operations, support principal" },
+                    { level: "Executive", title: "Principal", duration: "15+ years", description: "Lead entire school, set educational vision, manage budget" }
+                ]
+            },
+            "Psychologist": {
+                description: "Study human behavior and provide mental health support to improve people's well-being.",
+                skills: ["Active Listening", "Empathy", "Research", "Counseling", "Assessment"],
+                match_factors: ["Interpersonal", "Intrapersonal", "Linguistic"],
+                path: [
+                    { level: "Entry-Level", title: "Psychology Intern", duration: "0-2 years", description: "Complete supervised hours, conduct assessments, assist senior psychologists" },
+                    { level: "Mid-Level", title: "Licensed Psychologist", duration: "2-5 years", description: "Provide therapy, conduct assessments, develop treatment plans" },
+                    { level: "Senior-Level", title: "Senior Psychologist", duration: "5-10 years", description: "Specialize in areas, supervise interns, conduct research" },
+                    { level: "Lead/Principal", title: "Clinical Director", duration: "10-15 years", description: "Oversee clinical staff, develop programs, ensure quality care" },
+                    { level: "Executive", title: "Chief Psychologist", duration: "15+ years", description: "Lead psychology department, set clinical standards, drive innovation" }
+                ]
+            }
+        };
+
+        function calculateCareerRecommendations() {
+            let careerScores = {};
+
+            Object.keys(careerDatabase).forEach(career => {
+                let score = 0;
+                const careerInfo = careerDatabase[career];
+
+                careerInfo.match_factors.forEach(factor => {
+                    score += parseFloat(miScores[factor]) || 0;
+                });
+
+                if (career === "Software Engineer" || career === "Data Scientist") {
+                    score += (academicData.mathScore + academicData.scienceScore) / 20;
+                }
+
+                if (career === "Teacher") {
+                    score += (academicData.englishScore + (academicData.mathScore + academicData.scienceScore) / 2) / 20;
+                }
+
+                if (career === "Graphic Designer") {
+                    score += (academicData.artScore + academicData.englishScore) / 20;
+                }
+
+                if (career === "Psychologist") {
+                    score += (academicData.englishScore + academicData.scienceScore) / 20;
+                }
+
+                if ((career === "Software Engineer" || career === "Data Scientist") && academicData.favoriteSubject === "Math") {
+                    score += 2;
+                }
+
+                if (career === "Teacher" && (academicData.favoriteSubject === "Literature" || academicData.favoriteSubject === "Science")) {
+                    score += 2;
+                }
+
+                if (career === "Graphic Designer" && academicData.favoriteSubject === "Art") {
+                    score += 2;
+                }
+
+                if (career === "Software Engineer" && academicData.hobbies === "Coding") {
+                    score += 3;
+                }
+
+                if (career === "Graphic Designer" && academicData.hobbies === "Drawing") {
+                    score += 3;
+                }
+
+                if (career === "Teacher" && (academicData.hobbies === "Reading" || academicData.hobbies === "Writing")) {
+                    score += 2;
+                }
+
+                careerScores[career] = Math.min(score, 30);
+            });
+
+            const sortedCareers = Object.entries(careerScores)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 3);
+
+            return sortedCareers.map(([career, score]) => ({
+                career,
+                matchPercentage: Math.round((score / 30) * 100)
+            }));
+        }
+
+        function displayUserInfo() {
+            const userInfoDiv = document.getElementById('userInfo');
+            userInfoDiv.innerHTML = `
+                <h3>Welcome back, ${userName}! 👋</h3>
+                <p>Your career recommendations are ready</p>
+            `;
+        }
+
+        function displayMIScores() {
+            const miScoresDiv = document.getElementById('miScores');
+
+            miScoresDiv.innerHTML = '';
+
+            Object.entries(miScores).forEach(([intelligence, score]) => {
+                const scoreDiv = document.createElement('div');
+                scoreDiv.className = 'mi-score';
+
+                const percentage = (parseFloat(score) / 10) * 100;
+
+                scoreDiv.innerHTML = `
+                    <h4>${intelligence.replace('_', '-')} Intelligence</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Score: ${score}/10</span>
+                        <span>${Math.round(percentage)}%</span>
+                    </div>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+
+                miScoresDiv.appendChild(scoreDiv);
+            });
+        }
+
+        async function displayCareerRecommendations() {
+            const recommendations = calculateCareerRecommendations();
+            const careerCardsDiv = document.getElementById('careerCards');
+
+            careerCardsDiv.innerHTML = '';
+
+            // Save recommendations to database
+            try {
+                await fetch(`${API_URL}/save-recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        assessmentId: assessmentId,
+                        recommendations: recommendations
+                    })
+                });
+            } catch (error) {
+                console.error('Error saving recommendations:', error);
+            }
+
+            recommendations.forEach((rec, index) => {
+                const careerInfo = careerDatabase[rec.career];
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'career-card';
+                cardDiv.onclick = () => showCareerPath(rec.career);
+
+                cardDiv.innerHTML = `
+                    <div class="career-header">
+                        <div class="career-title">${rec.career}</div>
+                        <div class="match-score">${rec.matchPercentage}% Match</div>
+                    </div>
+                    <div class="career-description">${careerInfo.description}</div>
+                    <div class="skills-list">
+                        ${careerInfo.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                    </div>
+                    <button class="view-path-btn">View Career Path →</button>
+                `;
+
+                careerCardsDiv.appendChild(cardDiv);
+            });
+        }
+
+        function showCareerPath(careerName) {
+            const careerPathDiv = document.getElementById('careerPath');
+            const careerInfo = careerDatabase[careerName];
+
+            careerPathDiv.innerHTML = `
+                <div class="path-header">
+                    <h2 class="path-title">${careerName} Career Path</h2>
+                    <p>${careerInfo.description}</p>
+                </div>
+                <div class="timeline">
+                    ${careerInfo.path.map(stage => `
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-level">${stage.level}</div>
+                                <div class="timeline-title">${stage.title}</div>
+                                <div class="timeline-duration">${stage.duration}</div>
+                                <div class="timeline-description">${stage.description}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            careerPathDiv.classList.add('active');
+            careerPathDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function retakeAssessment() {
+            sessionStorage.removeItem('miScores');
+            sessionStorage.removeItem('academicData');
+            sessionStorage.removeItem('assessmentId');
+            window.location.href = 'assessment_updated.html';
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Initialize the results page
+        displayUserInfo();
+        displayMIScores();
+        displayCareerRecommendations();
+    </script>
+</body>
+</html>
